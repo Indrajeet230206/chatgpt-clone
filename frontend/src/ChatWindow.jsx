@@ -1,12 +1,17 @@
 import "./ChatWindow.css";
 import Chat from "./Chat.jsx";
 import { MyContext } from "./MyContext.jsx";
-import { useContext } from "react";
+import { useContext, useState } from "react";
+import { PuffLoader } from "react-spinners";
+
+
 
 function ChatWindow() {
     const {prompt, setPrompt, reply, setReply, currThreadId} = useContext(MyContext);
+    const [loading, setLoading] = useState(false);
 
     const getReply = async () => {
+        setLoading(true);
         const options = {
             method: "POST",
             headers: {
@@ -26,6 +31,7 @@ function ChatWindow() {
         } catch (err) {
             console.log(error)
         }
+        setLoading(false);
     }
 
     return (
@@ -37,6 +43,7 @@ function ChatWindow() {
                 </div>
             </div>
             <Chat></Chat>
+            <PuffLoader color="#747474" loading={loading}/>
 
             <div className="chatInput">
                 <div className="inputBox">
