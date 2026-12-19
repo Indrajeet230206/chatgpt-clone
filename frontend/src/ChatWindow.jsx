@@ -3,11 +3,12 @@ import Chat from "./Chat.jsx";
 import { MyContext } from "./MyContext.jsx";
 import { useContext, useState } from "react";
 import { PuffLoader } from "react-spinners";
+import { useEffect } from "react";
 
 
 
 function ChatWindow() {
-    const {prompt, setPrompt, reply, setReply, currThreadId} = useContext(MyContext);
+    const {prompt, setPrompt, reply, setReply, currThreadId, prevChats, setPrevChats} = useContext(MyContext);
     const [loading, setLoading] = useState(false);
 
     const getReply = async () => {
@@ -29,10 +30,27 @@ function ChatWindow() {
             console.log(res);
             setReply(res.reply);
         } catch (err) {
-            console.log(error)
+            console.log(err)
         }
         setLoading(false);
     }
+
+    //append new chat to prev chat
+    useEffect(()=> {
+        if(prompt && reply) {
+            setPrevChats(prevChats => {
+                return [...prevChats, {
+                    role:"user",
+                    content: prompt
+                }, {
+                    role: "assistant",
+                    content: reply
+                }]
+            })
+        }
+
+        setPrompt("");
+    },[reply])
 
     return (
         <div className="chatWindow">
