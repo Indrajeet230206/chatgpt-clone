@@ -8,15 +8,18 @@ import { useEffect } from "react";
 
 
 function ChatWindow() {
-    const {prompt, setPrompt, reply, setReply, currThreadId, prevChats, setPrevChats} = useContext(MyContext);
+    const { prompt, setPrompt, reply, setReply, currThreadId, prevChats, setPrevChats, setNewChat } = useContext(MyContext);
     const [loading, setLoading] = useState(false);
 
     const getReply = async () => {
         setLoading(true);
+        setNewChat(false);
+
+        console.log("message ", prompt, " threadId ", currThreadId);
         const options = {
             method: "POST",
             headers: {
-                "content-type":"application/json"
+                "Content-Type": "application/json"
             },
             body: JSON.stringify({
                 message: prompt,
@@ -26,21 +29,21 @@ function ChatWindow() {
 
         try {
             const response = await fetch("http://localhost:8000/api/chat", options);
-            const res  = await response.json();
+            const res = await response.json();
             console.log(res);
             setReply(res.reply);
         } catch (err) {
-            console.log(err)
+            console.log(err);
         }
         setLoading(false);
     }
 
     //append new chat to prev chat
-    useEffect(()=> {
-        if(prompt && reply) {
+    useEffect(() => {
+        if (prompt && reply) {
             setPrevChats(prevChats => {
                 return [...prevChats, {
-                    role:"user",
+                    role: "user",
                     content: prompt
                 }, {
                     role: "assistant",
@@ -50,7 +53,7 @@ function ChatWindow() {
         }
 
         setPrompt("");
-    },[reply])
+    }, [reply])
 
     return (
         <div className="chatWindow">
@@ -61,16 +64,16 @@ function ChatWindow() {
                 </div>
             </div>
             <Chat></Chat>
-            <PuffLoader color="#747474" loading={loading}/>
+            <PuffLoader color="#747474" loading={loading} />
 
             <div className="chatInput">
                 <div className="inputBox">
                     <input placeholder="Ask anything"
                         value={prompt}
                         onChange={(e) => setPrompt(e.target.value)}
-                        onKeyDown={(e) => e.key=== 'Enter'? getReply() : ''}
+                        onKeyDown={(e) => e.key === 'Enter' ? getReply() : ''}
                     >
-                           
+
                     </input>
                     <div id="submit" onClick={getReply}><i className="fa-solid fa-paper-plane"></i></div>
                 </div>
@@ -79,7 +82,7 @@ function ChatWindow() {
                 </p>
             </div>
         </div>
-        
+
     )
 }
 
